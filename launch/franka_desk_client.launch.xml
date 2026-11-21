@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<launch>
+    <arg name="params_file" description="Parameter file, see config/franka_desk_client.yaml" />
+    <arg name="namespace" default="" description="Namespace of the node, for example &quot;cell_a&quot;" />
+
+    <node pkg="franka_desk_client"
+        exec="franka_desk_client_node"
+        name="franka_desk_client"
+        namespace="$(var namespace)"
+        output="screen">
+        <param from="$(var params_file)" />
+    </node>
+</launch>

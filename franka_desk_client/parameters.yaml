@@ -1,0 +1,45 @@
+franka_desk_client:
+  hostnames:
+    type: string_array
+    default_value: ["localhost"]
+    read_only: true
+    description: "Desk address (IP or hostname) of each robot. All robots share the other parameters and one lifecycle state."
+    validation:
+      not_empty<>: []
+      unique<>: []
+  username:
+    type: string
+    default_value: "admin"
+    description: "Desk user."
+  password:
+    type: string
+    default_value: ""
+    description: "Desk password. Configure fails when it is empty."
+  wait_for_control:
+    type: bool
+    default_value: true
+    description: "When another owner has control, wait 'control_timeout' seconds for the confirmation."
+  request_physical_access:
+    type: bool
+    default_value: false
+    description: "Request control with physical access: confirm with the button on the Pilot. Necessary when 'frankaSafety' has control (self-test older than 24 h)."
+  control_timeout:
+    type: int
+    default_value: 20
+    description: "Time in seconds to wait for the control confirmation."
+    validation:
+      gt<>: [0]
+  self_test_duration:
+    type: int
+    default_value: 120
+    description: "Time in seconds to wait for the end of the self-test. Desk does not report the end."
+    validation:
+      gt_eq<>: [0]
+  activate_fci:
+    type: bool
+    default_value: true
+    description: "Activate the FCI after the unlock."
+  relock_on_exit:
+    type: bool
+    default_value: true
+    description: "Lock the brakes when the node stops."

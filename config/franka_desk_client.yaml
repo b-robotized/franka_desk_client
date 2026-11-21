@@ -1,0 +1,19 @@
+# Parameters of franka_desk_client_node (example).
+/**:
+  ros__parameters:
+    # Desk address (IP or hostname) of each robot. On the FR3, Desk also
+    # answers on the FCI address. All robots share the other parameters.
+    hostnames: ["172.16.0.2"]
+    # Example for two robots: hostnames: ["172.16.0.2", "172.16.1.2"]
+    username: "admin"
+    password: ""
+    # When another owner has control, wait 'control_timeout' seconds for the
+    # confirmation: in Desk, or with 'request_physical_access' with the button
+    # on the Pilot (necessary after 24 h without self-test).
+    wait_for_control: true
+    request_physical_access: false
+    control_timeout: 20
+    # Desk does not report the end of the self-test.
+    self_test_duration: 120
+    activate_fci: true
+    relock_on_exit: true
