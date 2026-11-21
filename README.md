@@ -5,6 +5,8 @@ takes control of one or more Franka FR3 robots, runs the safety self-test,
 unlocks the brakes and activates the FCI.
 
 - ROS 2 Jazzy, Python (`rclpy`, `requests`)
+- `control_msgs` with `HardwareStatus` (upstream `master`; for Jazzy the
+  b»robotized fork, branch `feat/hardware-status-msgs`)
 - FR3 only
 - License: Apache-2.0, see [LICENSE](LICENSE)
 
@@ -18,7 +20,7 @@ ros2 run franka_desk_client franka_desk_client_node --ros-args --params-file <fi
 ros2 launch franka_desk_client franka_desk_client.launch.xml params_file:=<file>
 ```
 
-The node starts in `unconfigured` and does not access the robots. The
+The node starts in `unconfigured` and does not take control of the robots. The
 lifecycle transitions come only from outside, for example:
 
 ```bash
@@ -43,6 +45,27 @@ unlock of one robot fails).
 
 Every 23 h the node logs in again and runs the self-test. It restores the
 unlocked state after that.
+
+### Robot status
+
+In all lifecycle states, the node reads the status of each robot from Desk
+every `status_period` s (read only, no login) and publishes it on
+`~/hardware_status` (`control_msgs/HardwareStatus`). The status is also
+available before the realtime side (FCI) starts.
+
+- One `HardwareDeviceStatus` for each robot, `device_id` is the host.
+- `GenericHardwareState`:
+  - `health_status`: `OK`; `WARNING` (self-test due, warnings); `ERROR`
+    (safety error, robot error, arm not connected); `FATAL` (non-recoverable
+    safety error); `UNKNOWN` (Desk does not answer)
+  - `error_domain`: for example `EMERGENCY_STOP_HW` (X3.1), `SAFETY_STOP`
+    (self-test overdue), `ERROR_HW` (for example FSoE connection error)
+  - `operational_mode`, `power_state`, `connectivity_status`, `model`
+  - `state_details`: safety controller status, brakes, STO, self-test status
+    and time to the next self-test, control owner, FCI active, errors
+
+The node logs each change of the health or the errors.
+See [docs/desk_api.md](docs/desk_api.md), section "Status".
 
 ### Control and the 24 h self-test
 
@@ -69,6 +92,7 @@ See [config/franka_desk_client.yaml](config/franka_desk_client.yaml) and
 | `self_test_duration` | `120` | Time in seconds to wait for the end of the self-test. Desk does not report it. |
 | `activate_fci` | `true` | Activate the FCI after the unlock. |
 | `relock_on_exit` | `true` | Lock the brakes when the node stops. |
+| `status_period` | `1.0` | Period in seconds to read and publish the robot status. |
 
 ## Python client
 
@@ -92,13 +116,15 @@ several robots in parallel, with the rollback described above.
 
 `test/mock_desk.py` is a mock of the Desk API for tests without a robot. It can
 simulate another owner (`--owner frankaSafety`), a button press
-(`--confirm-at <s>`) and a failed unlock (`--fail-unlock`).
+(`--confirm-at <s>`), a failed unlock (`--fail-unlock`) and a safety error
+(`--safety-error fsoeConnectionError`).
 
 ```bash
 python3 -m pytest test/                      # client and group, no ROS
 ./test/node_test.sh 2                        # lifecycle node, 2 mock robots
 ./test/node_test.sh 1 --owner frankaSafety --confirm-at 5
 ./test/node_test.sh 2 --fail-unlock
+./test/node_test.sh 2 --safety-error fsoeConnectionError
 ```
 
 ## License

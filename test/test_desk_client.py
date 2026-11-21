@@ -14,59 +14,12 @@
 
 """Tests of DeskClient and RobotGroup against test/mock_desk.py (no ROS)."""
 
-import socket
-import subprocess
-import sys
 import time
-from pathlib import Path
 
 import pytest
 
 from franka_desk_client.desk_client import DeskClient, DeskError
 from franka_desk_client.robot_group import RobotGroup
-
-MOCK = Path(__file__).with_name("mock_desk.py")
-
-
-@pytest.fixture(scope="session")
-def certificate(tmp_path_factory):
-    folder = tmp_path_factory.mktemp("cert")
-    subprocess.run(
-        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1"]
-        + ["-subj", "/CN=mock", "-keyout", folder / "key.pem", "-out", folder / "cert.pem"],
-        check=True,
-        capture_output=True,
-    )
-    return folder / "cert.pem", folder / "key.pem"
-
-
-@pytest.fixture
-def desk(certificate):
-    """Start mock Desks; return a function that starts one and returns its host."""
-    processes = []
-
-    def start(*options):
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0))
-            port = s.getsockname()[1]
-        cert, key = certificate
-        processes.append(
-            subprocess.Popen(
-                [sys.executable, MOCK, "127.0.0.1", str(port), cert, key, *options],
-                stdout=subprocess.DEVNULL,
-            )
-        )
-        host = f"127.0.0.1:{port}"
-        client = DeskClient(host, "admin", "secret")
-        for _ in range(50):
-            if client.answers():
-                return host
-            time.sleep(0.1)
-        raise RuntimeError("mock Desk does not start")
-
-    yield start
-    for process in processes:
-        process.kill()
 
 
 def test_free_control(desk):

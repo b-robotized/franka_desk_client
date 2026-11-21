@@ -64,3 +64,45 @@ content `True` or `False`). Tested: unlock with `True`, lock with `False`. The m
 |---|---|
 | `POST /desk/api/joints/unlock` | `200`: brakes open (about 15–25 s) |
 | `POST /desk/api/joints/lock` | `200`: brakes closed |
+
+## Status (read only)
+
+Desk (FR3, system version of 2026-11) gives the status with GET requests and
+with websockets (`wss://<host><path>`, cookie `authorization`). The paths come
+from the Desk web app (`/desk-app/*.js`).
+
+| Request | Login | Content |
+|---|---|---|
+| `GET /admin/api/system-status` | no | All of the status below in one object, also `derived` (operating mode, Pilot color, self-test status) |
+| `GET /admin/api/robot/nameplate` | no | `status` (`Connected`), `robotSerial`, `robotLabel`, `robotCode` |
+| `GET /admin/api/safety/status` | yes | Safety part of `system-status` |
+| `GET /admin/api/control/nameplate` | yes | Serial and version of the Control |
+| `GET /desk/api/system/status` | yes | EtherCAT: `connectedSlaves`, `masterStatus`, `firmwareVersion` of each joint, `jointStatus`, `jointsInError` |
+| `GET /desk/api/robot/status` | yes | `robotErrors`, end effector configuration |
+| WS `/desk/api/robot/configuration` | yes | Joint positions, Cartesian pose, estimated forces and torques |
+
+Fields of `GET /admin/api/system-status` that `franka_desk_client` uses:
+
+| Field | Values (seen in the Desk app) |
+|---|---|
+| `safety.safetyControllerStatus` | `Idle`, `Work`, `Assist`, `Teach`, `TestAndJog`, `MonitoredStop`, `BrakesInOperation`, `EstablishCommunication`, `SelfTest`, `Recovery`, `SafetyError` |
+| `safety.brakeState[7]` | `Locked`, `Unlocked` |
+| `safety.stoState` | `SafeTorqueOff`, ... |
+| `safety.timeToTd2` | Time to the next self-test in s |
+| `safety.recoverableErrors` | Flags: `jointPositionError`, `safeInputErrorX31` (emergency stop), `safeInputErrorX32`, `safeInputErrorX33`, `safeInputErrorX4`, `guidingEnablingDevice`, `td2Timeout`, `fsoeConnectionError`, `environmentDataTimeout`, `genericJointError` |
+| `safety.safetyControllerStatusReason` | Flags, for example `nonRecoverableSafetyError`, `temperatureError`, `jointsSafetyError[7]` |
+| `safety.demandedRecoveries.jointLimitViolation[7]` | A joint is out of its limits |
+| `safety.activeWarnings` | Flags: `temperatureHigh`, `safetySettingsInvalidated` |
+| `safety.powerState.robot` | `On`, `Off` |
+| `robot.robotErrors` | List of robot errors |
+| `controlToken` | Same as `GET /admin/api/control-token`, with `fciActive` |
+| `derived.operatingMode` | `Programming`, `Execution`, `SelfTest`, `Recovery` |
+| `derived.td2Tests.status` | `OK`, `Elapsed` |
+
+A recoverable error puts the safety controller in `Recovery`: brakes locked,
+STO active. The Desk app acknowledges it with
+`POST /admin/api/safety/recoverable-safety-errors/acknowledge?error_id=<id>`.
+Desk app ids: `JointPosition`, `SafeInputX31` ... `SafeInputX4`,
+`GuidingEnablingDevice`, `TD2Timeout`, `FSoEConnectionError`,
+`EnvironmentDataTimeout`, `GenericJointError`. `franka_desk_client` sends only
+`TD2Timeout`.

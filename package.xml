@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>franka_desk_client</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>Client for the Franka Desk REST API and a ROS 2 lifecycle node: control, self-test, brakes and FCI of one or more Franka FR3 robots.</description>
 
   <maintainer email="denis.stogl@b-robotized.com">Denis Štogl</maintainer>
@@ -14,6 +14,8 @@
   <depend>generate_parameter_library_py</depend>
   <depend>rclpy</depend>
 
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
   <exec_depend>launch_xml</exec_depend>
   <exec_depend>lifecycle_msgs</exec_depend>
   <exec_depend>python3-requests</exec_depend>

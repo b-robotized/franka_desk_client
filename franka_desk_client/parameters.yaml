@@ -57,3 +57,10 @@ franka_desk_client:
     type: bool
     default_value: true
     description: "Lock the brakes when the node stops."
+  status_period:
+    type: double
+    default_value: 1.0
+    read_only: true
+    description: "Period in seconds to read the robot status from Desk and publish it on '~/hardware_status'."
+    validation:
+      gt<>: [0.0]

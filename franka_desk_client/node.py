@@ -21,22 +21,30 @@ Lifecycle node that controls one or more Franka robots through Desk.
 - cleanup: release control, log out
 - shutdown / stop signal: lock the brakes (relock_on_exit), release control, log out
 
+In all states, a thread reads the robot status from Desk (read only, no login)
+and publishes it on ~/hardware_status (control_msgs/HardwareStatus).
+
 Every 23 h the node renews the session and runs the self-test again: Desk
 gives control to 'frankaSafety' when the self-test is older than 24 h.
 """
 
 import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import rclpy
+from control_msgs.msg import GenericHardwareState, HardwareDeviceStatus, HardwareStatus
 from rclpy.executors import ExternalShutdownException
 from rclpy.lifecycle import Node, State, TransitionCallbackReturn
 
-from franka_desk_client.desk_client import DeskClient
+from franka_desk_client.desk_client import DeskClient, DeskError
+from franka_desk_client.desk_status import DeskStatus
+from franka_desk_client.hardware_status import robot_state, summary, unreachable_state
 from franka_desk_client.parameters import franka_desk_client
 from franka_desk_client.robot_group import RobotGroup
 
 SESSION_RENEW_PERIOD = 23 * 3600.0  # s
-DESK_CHECK_PERIOD = 300.0  # s
 
 SUCCESS = TransitionCallbackReturn.SUCCESS
 FAILURE = TransitionCallbackReturn.FAILURE
@@ -56,13 +64,62 @@ class FrankaDeskClientNode(Node):
         )
         self._active = False
         self._renew_timer = None
-        self.create_timer(DESK_CHECK_PERIOD, self._check_desk)
-        self._check_desk()
         self.get_logger().info(f"Robots: {', '.join(self._params.hostnames)}")
 
-    def _check_desk(self) -> None:
-        for host in self._group.check_desk():
-            self.get_logger().warning(f"[{host}] Desk does not answer.")
+        self._status_pub = self.create_publisher(HardwareStatus, "~/hardware_status", 10)
+        self._status_readers = [DeskStatus(host) for host in self._params.hostnames]
+        self._status_summary = {}
+        self._status_stop = threading.Event()
+        self._status_thread = threading.Thread(target=self._publish_status, daemon=True)
+        self._status_thread.start()
+
+    def _read_state(self, reader: DeskStatus):
+        try:
+            return robot_state(reader.host, reader.read())
+        except DeskError as e:
+            return unreachable_state(reader.host, str(e))
+
+    def _status_message(self, pool: ThreadPoolExecutor) -> HardwareStatus:
+        msg = HardwareStatus(hardware_id=self.get_name())
+        msg.header.stamp = self.get_clock().now().to_msg()
+        for reader, state in zip(
+            self._status_readers, pool.map(self._read_state, self._status_readers)
+        ):
+            device = HardwareDeviceStatus(device_id=reader.host, hardware_status=[state])
+            device.header.stamp = msg.header.stamp
+            msg.hardware_device_states.append(device)
+            self._log_change(reader.host, state)
+        return msg
+
+    def _publish_status(self) -> None:
+        """Read the status of all robots and publish it every 'status_period' seconds."""
+        period = self._params.status_period
+        with ThreadPoolExecutor(max_workers=len(self._status_readers)) as pool:
+            while not self._status_stop.is_set():
+                start = time.monotonic()
+                try:
+                    msg = self._status_message(pool)
+                    if not self._status_stop.is_set():
+                        self._status_pub.publish(msg)
+                except Exception as e:
+                    # A stop signal invalidates the context.
+                    if not rclpy.ok():
+                        break
+                    self.get_logger().error(f"Status: {e!r}", throttle_duration_sec=60.0)
+                self._status_stop.wait(max(0.0, period - (time.monotonic() - start)))
+
+    def _log_change(self, host: str, state: GenericHardwareState) -> None:
+        text = summary(state)
+        if self._status_summary.get(host) != text:
+            self._status_summary[host] = text
+            if state.health_status == GenericHardwareState.HEALTH_OK:
+                self.get_logger().info(f"[{host}] Status: {text}")
+            else:
+                self.get_logger().warning(f"[{host}] Status: {text}")
+
+    def stop_status(self) -> None:
+        self._status_stop.set()
+        self._status_thread.join(timeout=5.0)
 
     @staticmethod
     def _cancelled() -> bool:
@@ -153,6 +210,7 @@ def main(args=None):
         if rclpy.ok():
             raise
     finally:
+        node.stop_status()
         node.release_on_exit()
         node.destroy_node()
         rclpy.try_shutdown()

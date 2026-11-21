@@ -139,7 +139,3 @@ class RobotGroup:
             return self.robots[host].has_control()
         except DeskError:
             return False
-
-    def check_desk(self) -> list[str]:
-        """Return the hosts where Desk does not answer."""
-        return [host for host, robot in self.robots.items() if not robot.answers()]

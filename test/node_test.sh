@@ -62,6 +62,9 @@ sleep 3
 ros2 lifecycle set /franka_desk_client configure
 ros2 lifecycle set /franka_desk_client activate
 ros2 lifecycle get /franka_desk_client
+echo "=== status"
+timeout 10 ros2 topic echo --once /franka_desk_client/hardware_status \
+    | grep -E "device_id|health_status|error_domain"
 # 'ros2 run' starts the node as a child process.
 pkill -TERM -P "$NODE"
 wait $NODE

@@ -23,6 +23,8 @@ Usage: mock_desk.py <host> <port> <certfile> <keyfile> [options]
                         (button press on the Pilot)
   --request-timeout S   Desk cancels a pending request after S seconds (default 20)
   --fail-unlock         the unlock fails (HTTP 500)
+  --safety-error NAME   the status reports this recoverable safety error
+                        (for example fsoeConnectionError)
 """
 
 import argparse
@@ -50,6 +52,7 @@ parser.add_argument("--owner")
 parser.add_argument("--confirm-at", type=float)
 parser.add_argument("--request-timeout", type=float, default=20.0)
 parser.add_argument("--fail-unlock", action="store_true")
+parser.add_argument("--safety-error")
 args = parser.parse_args()
 
 lock = threading.Lock()
@@ -84,6 +87,43 @@ def update_pending():
             return
 
 
+def system_status():
+    """Short form of GET /admin/api/system-status."""
+    locked = state["locked"]
+    active = state["active"]
+    error = args.safety_error
+    return {
+        "safety": {
+            "safetyControllerStatus": "Recovery" if error else ("Idle" if locked else "Work"),
+            "brakeState": ["Locked" if locked else "Unlocked"] * 7,
+            "stoState": "SafeTorqueOff" if locked else "Off",
+            "timeToTd2": 86000,
+            "activeWarnings": {"temperatureHigh": False},
+            "recoverableErrors": {"td2Timeout": False, **({error: True} if error else {})},
+            "demandedRecoveries": {"jointLimitViolation": [False] * 7},
+            "safetyControllerStatusReason": {"nonRecoverableSafetyError": False},
+            "powerState": {"robot": "On", "endEffector": "Off"},
+        },
+        "robot": {"robotErrors": []},
+        "controlToken": {
+            "activeToken": {"id": active["id"], "ownedBy": active["ownedBy"]} if active else None,
+            "fciActive": state["fci"],
+        },
+        "startup": {"tag": "Started"},
+        "derived": {
+            "operatingMode": "Execution" if state["fci"] else "Programming",
+            "td2Tests": {"status": "OK"},
+        },
+    }
+
+
+NAMEPLATE = {
+    "status": "Connected",
+    "robotSerial": "000000-00000",
+    "robotLabel": "Franka Research 3 Arm",
+}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):
         pass
@@ -109,6 +149,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             return self._reply(200, "<html>Desk</html>")
+        if self.path == "/admin/api/system-status":
+            with lock:
+                return self._reply(200, system_status())
+        if self.path == "/admin/api/robot/nameplate":
+            return self._reply(200, NAMEPLATE)
         if not self._logged_in():
             return self._reply(401)
         if self.path == "/admin/api/control-token":

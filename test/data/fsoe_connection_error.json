@@ -1,0 +1,198 @@
+{
+ "system": {
+  "execution": {
+   "aborted": false,
+   "error": null,
+   "errorHandling": false,
+   "lastActivePath": null,
+   "remainingWaitTime": null,
+   "running": false,
+   "state": {
+    "active": false,
+    "children": [],
+    "exitPort": null,
+    "id": null,
+    "result": null
+   },
+   "tracking": true
+  },
+  "safety": {
+   "sequenceNumber": 73709382,
+   "safetyControllerStatus": "Recovery",
+   "brakeState": [
+    "Locked",
+    "Locked",
+    "Locked",
+    "Locked",
+    "Locked",
+    "Locked",
+    "Locked"
+   ],
+   "stoState": "SafeTorqueOff",
+   "timeToTd2": 69523,
+   "activeWarnings": {
+    "temperatureHigh": false,
+    "safetySettingsInvalidated": false
+   },
+   "demandedRecoveries": {
+    "jointLimitViolation": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "jointPositionError": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "safetyRuleViolationsRecovery": {},
+    "safetyRuleViolationsConfirmation": {}
+   },
+   "recoverableErrors": {
+    "jointPositionError": false,
+    "safeInputErrorX31": false,
+    "safeInputErrorX32": false,
+    "safeInputErrorX33": false,
+    "safeInputErrorX4": false,
+    "guidingEnablingDevice": false,
+    "td2Timeout": false,
+    "fsoeConnectionError": true,
+    "environmentDataTimeout": false,
+    "genericJointError": false
+   },
+   "activeRecovery": null,
+   "safeInputState": {
+    "x31": "Active",
+    "x32": "Inactive",
+    "x33": "Inactive",
+    "x4": "Inactive",
+    "guidingEnableButton": "Inactive"
+   },
+   "powerState": {
+    "robot": "On",
+    "endEffector": "Off"
+   },
+   "safetyControllerStatusReason": {
+    "conflictingInputs": false,
+    "fsoeWatchdogError": false,
+    "sacoVersionMismatch": false,
+    "nonRecoverableSafetyError": false,
+    "temperatureError": false,
+    "connectionToSafetySettingsManagerLost": false,
+    "environmentDataMissing": false,
+    "jointsSafetyError": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "safetyVersionMismatch": false
+   },
+   "safetyConfigurationIndex": null,
+   "fsoeConnectionStatus": [
+    "Data",
+    "Data",
+    "Data",
+    "Data",
+    "Data",
+    "Data",
+    "Data"
+   ]
+  },
+  "robot": {
+   "closeToSingularity": false,
+   "endEffectorConfiguration": {
+    "centerOfMass": [
+     -0.029999999329447746,
+     -0.029999999329447746,
+     0.05000000074505806
+    ],
+    "inertia": [
+     0.0010000000474974513,
+     0,
+     0,
+     0,
+     0.0024999999441206455,
+     0,
+     0,
+     0,
+     0.0017000000225380063
+    ],
+    "mass": 2.25,
+    "transformation": [
+     0.7071067690849304,
+     -0.7071067690849304,
+     0,
+     0,
+     0.7071067690849304,
+     0.7071067690849304,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0.10339999943971634,
+     1
+    ]
+   },
+   "mountingState": {
+    "orientation": {
+     "pitch": 0,
+     "roll": 0,
+     "yaw": 0
+    }
+   },
+   "robotErrors": []
+  },
+  "processes": "Up",
+  "startup": {
+   "tag": "Started"
+  },
+  "controlToken": {
+   "activeToken": {
+    "id": 650822760,
+    "ownedBy": "franka"
+   },
+   "fciActive": true,
+   "tokenRequest": null
+  },
+  "firstStart": false,
+  "derived": {
+   "operatingMode": "Recovery",
+   "desiredColor": {
+    "color": "Red",
+    "mode": "SlowBlinking"
+   },
+   "td2Tests": {
+    "status": "OK",
+    "canExecute": true
+   },
+   "lifetime": {
+    "status": "OK",
+    "lifetime": -1.0,
+    "isConfirmationNeeded": false
+   }
+  }
+ },
+ "nameplate": {
+  "status": "Connected",
+  "robotSerial": "000000-00000",
+  "robotVersion": "1",
+  "robotLabel": "Franka Research 3 Arm",
+  "robotCode": "fr3_arm"
+ }
+}

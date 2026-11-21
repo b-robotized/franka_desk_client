@@ -31,3 +31,5 @@
     self_test_duration: 120
     activate_fci: true
     relock_on_exit: true
+    # Read the robot status from Desk and publish it on ~/hardware_status.
+    status_period: 1.0
