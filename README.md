@@ -100,3 +100,8 @@ python3 -m pytest test/                      # client and group, no ROS
 ./test/node_test.sh 1 --owner frankaSafety --confirm-at 5
 ./test/node_test.sh 2 --fail-unlock
 ```
+
+## License
+
+Copyright 2026 b»robotized. Licensed under the Apache License, Version 2.0:
+see [LICENSE](LICENSE) and [NOTICE](NOTICE).

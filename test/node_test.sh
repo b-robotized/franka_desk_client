@@ -62,7 +62,8 @@ sleep 3
 ros2 lifecycle set /franka_desk_client configure
 ros2 lifecycle set /franka_desk_client activate
 ros2 lifecycle get /franka_desk_client
-kill -TERM "$(pgrep -f 'lib/franka_desk_client/franka_desk_client_node')"
+# 'ros2 run' starts the node as a child process.
+pkill -TERM -P "$NODE"
 wait $NODE
 
 echo "=== node"
