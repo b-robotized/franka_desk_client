@@ -46,7 +46,7 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="Denis Štogl",
+    maintainer="Dr. Denis Štogl",
     maintainer_email="denis.stogl@b-robotized.com",
     description="Client for the Franka Desk REST API: control, self-test, brakes and FCI of FR3 robots.",
     license="Apache-2.0",

@@ -5,11 +5,11 @@
   <version>0.2.0</version>
   <description>Client for the Franka Desk REST API and a ROS 2 lifecycle node: control, self-test, brakes and FCI of one or more Franka FR3 robots.</description>
 
-  <maintainer email="denis.stogl@b-robotized.com">Denis Štogl</maintainer>
+  <maintainer email="denis.stogl@b-robotized.com">Dr. Denis Štogl</maintainer>
 
   <license>Apache-2.0</license>
 
-  <author email="denis.stogl@b-robotized.com">Denis Štogl</author>
+  <author email="denis.stogl@b-robotized.com">Dr. Denis Štogl</author>
 
   <depend>generate_parameter_library_py</depend>
   <depend>rclpy</depend>
